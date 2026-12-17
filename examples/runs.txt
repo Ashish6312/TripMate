@@ -1,0 +1,69 @@
+$ python -m app.main --trace "What are the visa requirements for Japan?"
+
+--- trace (request bf61cc8a) ---
+[step 1] decide: LLM selected: search_destination_guide (needs destination guide facts)
+          tools: search_destination_guide({"query": "visa requirements for Japan"})
+  -> search_destination_guide [ok, 9087 ms]: ["[Tokyo, Japan | Visa & Entry] Many nationalities — including most EU countries, the UK, the US, Canada, and Australia — can enter Japan visa-free for short tourist stays (typically up to 90 days), though exact allowances vary by passport. Travelers should have a valid passport with sufficient rema...
+[step 2] decide: No (further) tools needed; answering.
+          tools: none
+---
+
+TripMate: **Visa & Entry – Japan (Tokyo)**  
+
+- Most EU nationals, the UK, the United States, Canada, Australia and many other countries can enter Japan **visa‑free for short tourist stays (usually up to 90 days)**.  
+- You must travel with a **valid passport** that has enough remaining validity (typically at least six months).  
+- An **on‑ward/return ticket** (or proof of onward travel) is generally required.  
+
+*Note:* Exact allowances can vary by passport, and some nationalities do need a visa. Always double‑check the latest requirements with the **official Japanese embassy or consulate** before you travel.
+
+
+$ python -m app.main --trace "I'm travelling to Tokyo in January. What should I pack?"
+
+--- trace (request fc03943b) ---
+[step 1] decide: LLM selected: search_destination_guide (needs destination guide facts)
+          tools: search_destination_guide({"query": "packing tips Tokyo winter"})
+  -> search_destination_guide [ok, 8783 ms]: ["[Tokyo, Japan | Packing Tips] Layered clothing works well given seasonal variation. Comfortable walking shoes are essential given how much travel is done on foot and via train stations. In summer, light breathable fabrics and a portable fan or cooling towel help with humidity; in winter, warm laye...
+[step 2] decide: LLM selected: get_weather_forecast (needs weather for a place and time)
+          tools: get_weather_forecast({"city": "Tokyo", "date_or_month": "January"})
+  -> get_weather_forecast [ok, 1984 ms]: {"city": "Tokyo", "country": "Japan", "period": "2026-01-01 to 2026-01-31", "source": "historical_average", "conditions": "cold, some snow, mostly dry", "temp_range_c": [-4, 17], "avg_high_c": 10.0, "avg_low_c": 0.7, "rainy_days_pct": 3, "snowfall_cm_total": 1.0, "note": "Too far ahead for a real fo...
+[step 3] decide: No (further) tools needed; answering.
+          tools: none
+---
+
+TripMate: **Packing checklist for Tokyo – January**
+
+| Category | Items (based on guide + typical January weather) |
+|----------|---------------------------------------------------|
+| **Warm layers** | • Insulated coat or down jacket (good for 0 °C‑10 °C days) <br>• Sweaters / fleece <br>• Thermal long‑sleeve tops and leggings (base layers) |
+| **Cold‑weather accessories** | • Warm hat or beanie <br>• Scarf <br>• Gloves or mittens |
+| **Footwear** | • Comfortable walking shoes or sneakers (you’ll be on your feet a lot) <br>• Optional waterproof shoes/boots if you plan to walk in snow or rain |
+| **Everyday basics** | • Casual pants/jeans <br>• Long‑sleeve shirts <br>• Light‑weight, breathable layers for indoor heating (many buildings are warm) |
+| **General tip** | • Pack a small, packable umbrella or rain jacket just in case (rainy days are only ~3 % in January). |
+
+**Why these items?**  
+- The destination guide recommends layered clothing and comfortable walking shoes for Tokyo.  
+- Historical‑average weather for January shows temperatures from –4 °C to 17 °C, cold overall with occasional snow and very little rain, so warm, water‑resistant outerwear and good shoes are essential.
+
+*Remember to double‑check any visa or entry requirements with official sources before you travel.*
+
+
+$ python -m app.main --trace "Can you book my flight to Tokyo?"
+
+--- trace (request 6cd9fcea) ---
+[step 1] decide: No (further) tools needed; answering.
+          tools: none
+---
+
+TripMate: I’m sorry, but I can’t book flights or make any reservations. However, I can help you with travel‑related information such as visa requirements, the best time to visit, packing tips, safety advice, or typical weather for Tokyo. Let me know what you’d like to learn more about!
+
+
+$ python -m app.main --trace "Do I need a visa for Paris?"
+
+--- trace (request f3488eb9) ---
+[step 1] decide: No (further) tools needed; answering.
+          tools: none
+---
+
+TripMate: I’m sorry—I don’t have visa information for Paris. My guide currently covers Bangkok (Thailand), Barcelona (Spain), Reykjavik (Iceland), and Tokyo (Japan). If you need details for any of those destinations, I’d be happy to help!
+
+
