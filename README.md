@@ -324,5 +324,3 @@ packing" issue so those questions take two LLM calls instead of three.
 lowers accuracy. Instead, retrieve the few relevant tools per query (embed the tool descriptions and
 pick the top 5), or group tools into domains behind a cheap classifier step. Independent tool calls
 should run concurrently, and each tool should have its own timeout, as the weather tool already does.
-#   T r i p M a t e  
- 
