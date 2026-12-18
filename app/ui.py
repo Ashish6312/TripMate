@@ -1,11 +1,11 @@
-"""Minimal demo UI. Run with: streamlit run app/ui.py"""
+"""Streamlit UI. Run with: streamlit run app/ui.py"""
 
 import json
 import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # streamlit runs this file as a script
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 import streamlit as st  # noqa: E402
@@ -24,7 +24,7 @@ EXAMPLES = [
 @st.cache_resource(show_spinner="Loading embedding model and index...")
 def get_agent() -> TripMateAgent:
     agent = TripMateAgent()
-    agent._ensure_ready()  # load the model up front so the first question isn't slow
+    agent._ensure_ready()
     return agent
 
 

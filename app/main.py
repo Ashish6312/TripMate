@@ -1,8 +1,9 @@
-"""CLI entry point.
+"""Command-line interface.
 
-python -m app.main "What should I pack for Tokyo in January?"   # one query
-python -m app.main                                            # interactive
-add --trace to print the tool-call trace for each answer
+Usage:
+    python -m app.main "What should I pack for Tokyo in January?"
+    python -m app.main            (interactive)
+    python -m app.main --trace    (print the tool-call trace)
 """
 
 import argparse

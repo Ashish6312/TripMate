@@ -1,10 +1,7 @@
 """Orchestrator tests.
 
-Part 1 (always runs): a scripted LLM drives the graph, so we test the plumbing deterministically:
-tool execution order, no-tool path, loop cap, error handling, input validation.
-
-Part 2 (opt-in, `TRIPMATE_LIVE=1`): the real Groq model must pick the right tools for sample
-queries. This is the true test of dynamic tool selection; it costs a few API calls.
+Unit tests drive the graph with a scripted model. Live tool-selection tests against Groq run
+only when TRIPMATE_LIVE=1 is set.
 """
 
 import os
@@ -22,7 +19,7 @@ CITIES = ["Tokyo, Japan"]
 
 @pytest.fixture
 def stub_tools(monkeypatch):
-    """Replace the real tools' business logic with canned results and record calls."""
+    """Replace tool implementations with canned results and record calls."""
     calls = []
 
     def fake_search(query):
@@ -69,7 +66,6 @@ def test_multi_tool_flow_runs_in_llm_order_and_feeds_results_back(stub_tools):
 
     assert [c[0] for c in stub_tools] == ["search_destination_guide", "get_weather_forecast"]
     assert result.tools_called == ["search_destination_guide", "get_weather_forecast"]
-    # The second LLM call (synthesis) must have received both tool results.
     tool_msgs = [m for m in llm.calls[1] if isinstance(m, ToolMessage)]
     assert {m.name for m in tool_msgs} == {"search_destination_guide", "get_weather_forecast"}
     assert "Layered clothing" in tool_msgs[0].content and "temp_range_c" in tool_msgs[1].content
@@ -103,7 +99,6 @@ def test_explanation_fallback_when_model_gives_none(stub_tools):
 
 
 def test_loop_is_capped(stub_tools, monkeypatch):
-    """A model that keeps asking for tools is stopped; the last step runs without tools."""
     looping = [
         AIMessage("", tool_calls=[tool_call("search_destination_guide", f"c{i}", query="x y z")])
         for i in range(settings.max_agent_steps - 1)
@@ -128,7 +123,7 @@ def test_unknown_tool_requested(stub_tools):
 def test_bad_tool_args_become_error_not_crash(stub_tools):
     llm = ScriptedLLM(
         [
-            AIMessage("", tool_calls=[tool_call("get_weather_forecast", city="Tokyo")]),  # missing arg
+            AIMessage("", tool_calls=[tool_call("get_weather_forecast", city="Tokyo")]),
             AIMessage("I need a month to check the weather."),
         ]
     )

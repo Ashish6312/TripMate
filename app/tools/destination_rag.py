@@ -1,4 +1,4 @@
-"""search_destination_guide tool: semantic search over the destination knowledge base."""
+"""Semantic search over the destination guides."""
 
 from functools import lru_cache
 
@@ -8,8 +8,8 @@ from app.config.logging_setup import log_event
 from app.config.settings import settings
 from app.rag.vector_store import VectorStore, get_store
 
-# Below this cosine score a chunk is treated as unrelated. Chosen from measured scores with
-# all-mpnet-base-v2: correct hits >= 0.51, off-topic queries (Paris, pizza) <= 0.27.
+# Minimum cosine similarity for a relevant match. With all-mpnet-base-v2, relevant matches
+# scored >= 0.51 and off-topic queries <= 0.27.
 MIN_SCORE = 0.40
 
 
@@ -35,11 +35,10 @@ def covered_destinations() -> list[str]:
 
 
 def search_destination_guide(query: str, k: int | None = None, store: VectorStore | None = None) -> list[str]:
-    """Return the most relevant guide chunks for a question.
+    """Return the most relevant guide passages for a query.
 
-    Never raises. If nothing relevant is found, or something fails, a single
-    string starting with NO_RESULTS: or ERROR: is returned so the LLM can say so
-    honestly instead of guessing.
+    Does not raise. When nothing matches or the search fails, returns a single string
+    prefixed with NO_RESULTS: or ERROR:.
     """
     try:
         q = GuideQuery(query=query).query

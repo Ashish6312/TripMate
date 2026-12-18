@@ -1,4 +1,4 @@
-"""Structured JSON logging. Every event is one JSON line in logs/trace.jsonl."""
+"""Structured logging in JSON Lines format."""
 
 import json
 import logging
@@ -7,7 +7,6 @@ from datetime import datetime, timezone
 
 from app.config.settings import settings
 
-# Request ID is set once per user query and attached to every log line automatically.
 request_id_var: ContextVar[str] = ContextVar("request_id", default="-")
 
 
@@ -37,5 +36,4 @@ def get_logger(name: str = "tripmate") -> logging.Logger:
 
 
 def log_event(event: str, **data) -> None:
-    """Log a structured event, e.g. log_event("tool_call", tool="weather", args={...})."""
     get_logger().info(event, extra={"data": data})

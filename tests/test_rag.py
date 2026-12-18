@@ -1,7 +1,4 @@
-"""Unit tests for ingestion/chunking and the search_destination_guide tool.
-
-Retrieval tests use the real local embedding model (no API, deterministic).
-"""
+"""Tests for guide ingestion and destination search. Retrieval uses the local embedding model."""
 
 import pytest
 
@@ -73,7 +70,7 @@ def test_top_hit_is_correct_chunk(store, query, expected):
 def test_unrelated_query_returns_no_results(store, query):
     results = search_destination_guide(query, store=store)
     assert len(results) == 1 and results[0].startswith("NO_RESULTS:")
-    assert "Tokyo, Japan" in results[0]  # tells the LLM what IS covered
+    assert "Tokyo, Japan" in results[0]
 
 
 @pytest.mark.parametrize("bad", ["", "  ", "a", "x" * 301])

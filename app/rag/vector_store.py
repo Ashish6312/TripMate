@@ -1,4 +1,4 @@
-"""FAISS-backed vector store with disk persistence."""
+"""FAISS vector store with disk persistence."""
 
 import json
 from dataclasses import asdict
@@ -18,7 +18,7 @@ class VectorStore:
     @classmethod
     def from_chunks(cls, chunks: list[Chunk]) -> "VectorStore":
         vecs = embed([c.embed_text for c in chunks])
-        index = faiss.IndexFlatIP(vecs.shape[1])  # exact search; inner product on unit vectors = cosine
+        index = faiss.IndexFlatIP(vecs.shape[1])  # cosine similarity on normalised vectors
         index.add(vecs)
         return cls(index, chunks)
 
@@ -47,7 +47,7 @@ def build_and_save() -> VectorStore:
 
 
 def get_store() -> VectorStore:
-    """Load the persisted index, building it on first use if it does not exist yet."""
+    """Load the persisted index, building it if missing."""
     if (settings.index_dir / "index.faiss").exists():
         return VectorStore.load(settings.index_dir)
     return build_and_save()

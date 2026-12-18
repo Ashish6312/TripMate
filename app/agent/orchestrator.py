@@ -1,7 +1,4 @@
-"""LangGraph orchestrator: LLM decides which tools to call; graph executes them and loops back.
-
-START -> agent --(tool_calls & under step cap)--> tools -> agent ... -> END
-"""
+"""Agent loop built on LangGraph: the model selects tools, the graph executes them and repeats."""
 
 import json
 import time
@@ -68,14 +65,13 @@ def build_graph(llm: BaseChatModel):
 
     def agent_node(state: AgentState) -> dict:
         step = state["steps"] + 1
-        # On the last allowed step, call the LLM without tools so it must produce an answer.
+        # Final step runs without tools to force an answer.
         model = llm if step >= settings.max_agent_steps else llm_with_tools
         response: AIMessage = model.invoke(state["messages"])
 
         events = []
         if response.tool_calls:
-            # Prefer the model's own one-line note; reasoning models often leave content empty, so fall
-            # back to a description of the observable decision (never the hidden reasoning tokens).
+            # Some models return empty content with tool calls; fall back to listing the selected tools.
             note = (response.content or "").strip() or "LLM selected: " + "; ".join(
                 f"{tc['name']} ({TOOL_PURPOSE.get(tc['name'], 'unknown tool')})" for tc in response.tool_calls
             )
@@ -99,7 +95,7 @@ def build_graph(llm: BaseChatModel):
     def tools_node(state: AgentState) -> dict:
         last: AIMessage = state["messages"][-1]
         messages, events = [], []
-        for tc in last.tool_calls:  # executed in the order the LLM listed them
+        for tc in last.tool_calls:
             name, args = tc["name"], tc["args"]
             started = time.perf_counter()
             tool = TOOLS_BY_NAME.get(name)
@@ -108,7 +104,7 @@ def build_graph(llm: BaseChatModel):
                     result = {"error": f"Unknown tool '{name}'.", "error_type": "unknown_tool"}
                 else:
                     result = tool.invoke(args)
-            except Exception as e:  # e.g. LLM sent args that fail the schema
+            except Exception as e:
                 result = {
                     "error": f"Tool call failed: {type(e).__name__}: {_summary(str(e), 150)}",
                     "error_type": "tool_exception",
@@ -167,7 +163,6 @@ class TripMateAgent:
         request_id_var.set(request_id)
         log_event("request_received", query=query if isinstance(query, str) else repr(query))
 
-        # Input validation happens before spending an LLM call.
         if not isinstance(query, str) or not query.strip():
             answer = "Please type a travel question, e.g. 'What's the weather in Tokyo in January?'"
             log_event("request_rejected", reason="empty_input")

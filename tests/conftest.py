@@ -1,4 +1,4 @@
-"""Shared fixtures. Open-Meteo is never hit from the test suite."""
+"""Shared test fixtures."""
 
 import pytest
 import requests
@@ -30,7 +30,7 @@ class FakeResponse:
 
 @pytest.fixture
 def fake_http(monkeypatch):
-    """Routes requests.get by URL to canned payloads. Set a route to an exception to simulate failure."""
+    """Patch requests.get to return canned payloads by URL. Map a URL to an exception to simulate failure."""
     calls = []
     routes = {
         weather.GEOCODE_URL: GEO_TOKYO,

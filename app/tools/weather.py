@@ -1,10 +1,8 @@
-"""Weather tool backed by Open-Meteo (free, keyless).
+"""Weather lookup using the Open-Meteo API.
 
-- Date within the next 16 days -> real daily forecast.
-- Month name / later date      -> same month last year from the historical archive,
-                                  clearly labelled source="historical_average".
-Errors are returned as {"error": ..., "error_type": ...} so the LLM can explain them
-instead of inventing weather.
+Dates within the 16-day forecast horizon use the forecast endpoint. Month names and later
+dates use archived data for the most recent past occurrence of that month
+(source="historical_average"). Errors are returned as {"error": ..., "error_type": ...}.
 """
 
 import calendar
@@ -53,7 +51,7 @@ def _parse_date(text: str, fmt: str) -> date | None:
 
 
 def _find_month_name(text: str) -> int | None:
-    # Accepts phrases like "mid january" or "late Dec".
+    """Return the first month name or abbreviation in text, e.g. "mid january"."""
     for word in text.replace(",", " ").split():
         if word in _MONTHS:
             return _MONTHS[word]
@@ -87,7 +85,7 @@ def parse_period(text: str, today: date) -> tuple[date, date, str]:
             f"Could not understand '{text}'. Use a month name (e.g. 'January') or a date (YYYY-MM-DD).",
         )
 
-    # The current month isn't over yet, so the archive can't give a full month for it.
+    # The current month is incomplete, so use the previous year's.
     year = today.year if month < today.month else today.year - 1
     last_day = calendar.monthrange(year, month)[1]
     return date(year, month, 1), date(year, month, last_day), "historical_average"
@@ -163,7 +161,7 @@ def geocode(city: str) -> dict:
 
 
 def get_weather_forecast(city: str, date_or_month: str, today: date | None = None) -> dict:
-    """Return weather for a city and a date or month. Never raises; errors come back as a dict."""
+    """Return weather for a city and a date or month. Errors are returned, not raised."""
     today = today or date.today()
     try:
         inp = WeatherInput(city=city, date_or_month=date_or_month)
@@ -202,7 +200,7 @@ def get_weather_forecast(city: str, date_or_month: str, today: date | None = Non
         }
     except WeatherToolError as e:
         err = {"error": str(e), "error_type": e.error_type}
-    except Exception as e:  # last-resort guard: a tool must never crash the agent
+    except Exception as e:
         err = {
             "error": f"Unexpected weather tool failure ({type(e).__name__}).",
             "error_type": "internal_error",

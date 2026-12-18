@@ -1,4 +1,4 @@
-"""Scripted stand-in for the chat model, so orchestration tests need no API key or credits."""
+"""Test doubles for the chat model."""
 
 from langchain_core.messages import AIMessage
 
@@ -8,7 +8,7 @@ def tool_call(name: str, call_id: str = "c1", **args) -> dict:
 
 
 class ScriptedLLM:
-    """Returns pre-written AIMessages in order and records the messages it was given."""
+    """Returns scripted AIMessages in order and records the inputs it receives."""
 
     def __init__(self, responses: list[AIMessage]):
         self.responses = list(responses)

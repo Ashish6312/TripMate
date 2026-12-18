@@ -1,4 +1,4 @@
-"""Weather tool tests. HTTP is faked via the fake_http fixture in conftest.py."""
+"""Weather tool tests."""
 
 from datetime import date
 
@@ -84,7 +84,7 @@ def test_timeout_returns_error_not_exception(fake_http):
     routes[weather.ARCHIVE_URL] = requests.Timeout()
     out = get_weather_forecast("Tokyo", "January", today=TODAY)
     assert out["error_type"] == "timeout"
-    assert "temp_range_c" not in out  # nothing fabricated
+    assert "temp_range_c" not in out
 
 
 def test_http_failure(fake_http):

@@ -1,6 +1,6 @@
 """Load destination guides and split them into one chunk per section.
 
-Each guide looks like:
+Expected format (text before the first section heading is ignored):
     DESTINATION GUIDE: TOKYO, JAPAN
     Note: ...disclaimer...
     VISA & ENTRY
@@ -8,7 +8,7 @@ Each guide looks like:
     BEST TIME TO VISIT
     ...
 
-Run `python -m app.rag.ingestion` to (re)build the FAISS index.
+Rebuild the index with: python -m app.rag.ingestion
 """
 
 from dataclasses import dataclass
@@ -20,19 +20,19 @@ TITLE_PREFIX = "DESTINATION GUIDE:"
 
 @dataclass(frozen=True)
 class Chunk:
-    city: str  # "Tokyo"
-    country: str  # "Japan"
-    section: str  # "PACKING TIPS"
-    text: str  # section body
-    source: str  # file name
+    city: str
+    country: str
+    section: str
+    text: str
+    source: str
 
     @property
     def embed_text(self) -> str:
-        """Text that gets embedded: location + topic prefix makes 'Japan visa' match the right chunk."""
+        """Text used for embedding, prefixed with location and section to improve matching."""
         return f"{self.city}, {self.country} | {self.section.title()}: {self.text}"
 
     def render(self) -> str:
-        """Text returned to the LLM."""
+        """Text returned to the model."""
         return f"[{self.city}, {self.country} | {self.section.title()}] {self.text}"
 
 
@@ -54,7 +54,7 @@ def parse_guide(raw: str, source: str) -> list[Chunk]:
         if ln.upper() in SECTIONS:
             flush()
             current, body = ln.upper(), []
-        elif current and ln:  # lines before the first section (title, disclaimer) are skipped
+        elif current and ln:
             body.append(ln)
     flush()
 

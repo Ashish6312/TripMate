@@ -1,6 +1,7 @@
-"""LLM-facing tool definitions. The docstrings and arg descriptions here ARE the schema the LLM sees.
+"""Tool definitions exposed to the model.
 
-Business logic lives in app/tools/*; this file only adapts it for tool calling.
+Docstrings and field descriptions are sent to the model as the tool schema. Implementations
+live in app/tools.
 """
 
 from langchain_core.tools import tool

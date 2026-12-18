@@ -1,4 +1,4 @@
-"""Central configuration. Values come from environment variables (.env), never hardcoded."""
+"""Application settings loaded from environment variables and .env."""
 
 import os
 from dataclasses import dataclass
@@ -23,7 +23,7 @@ class Settings:
 
     rag_top_k: int = 3
     weather_timeout_s: float = 8.0
-    max_agent_steps: int = 6  # hard cap on LLM<->tool loop iterations
+    max_agent_steps: int = 6
 
 
 settings = Settings()

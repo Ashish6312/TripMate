@@ -8,6 +8,6 @@ from langgraph.graph.message import add_messages
 
 
 class AgentState(TypedDict):
-    messages: Annotated[list[BaseMessage], add_messages]  # add_messages appends instead of overwriting
-    steps: int  # LLM calls made so far (loop guard)
-    trace: Annotated[list[dict], operator.add]  # observable events returned to the caller
+    messages: Annotated[list[BaseMessage], add_messages]
+    steps: int
+    trace: Annotated[list[dict], operator.add]
