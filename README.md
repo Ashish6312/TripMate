@@ -36,6 +36,8 @@ which tools ran, with what arguments, and what they returned:
 streamlit run app/ui.py           # opens http://localhost:8501
 ```
 
+Walkthrough / demo video: https://drive.google.com/file/d/1tcJY09LYUnAkliFyihCEgRKroaH2YyIi/view?usp=sharing
+
 `--trace` prints each decision and tool call. Every run also appends JSON lines to `logs/trace.jsonl`,
 all tagged with a request ID.
 
